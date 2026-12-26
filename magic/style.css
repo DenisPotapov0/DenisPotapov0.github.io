@@ -51,8 +51,20 @@ header { gap: 24px; min-height: clamp(68px, 11svh, 110px); font-size: 15px }
 .back { display: flex; gap: .55em; align-items: center; font-size: 23px }
 .back span { font-size: 15px; font-weight: 600 }
 #account { margin-left: auto; gap: 12px; color: var(--quiet); overflow-wrap: anywhere }
-#account button { font-size: 13px; padding: 5px 10px; min-height: 34px }
-.sound, #pause {
+#account button, #login { font-size: 13px; padding: 5px 10px; min-height: 34px }
+#login {
+  display: grid;
+  place-items: center;
+  background: #080f24e6;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
+  border-radius: 6px;
+  font-weight: 650;
+  text-align: center;
+  overflow-wrap: normal;
+}
+#login:hover { background: #10233c }
+.sound, #pause, #refreshStats {
   display: grid;
   place-items: center;
   width: 42px;
@@ -222,6 +234,10 @@ dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
   .actions button { padding: .5em }
 }
 @media (max-width: 680px) {
+  header, #account { gap: 8px }
+  .back span { display: none }
+  header .sound, #refreshStats { flex: 0 0 36px }
+  #login { padding: 5px 7px; font-size: 12px }
   #cards { grid-template-columns: 1fr }
   #cards button { grid-template-columns: 50px 1fr; align-items: center; gap: 4px; padding: 12px }
   #cards b { grid-row: span 2 }

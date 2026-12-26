@@ -11,8 +11,13 @@
 <body>
   <main id="lobby">
     <header>
-      <a href="/" class="back">← <span>Портфолио</span></a>
-      <div id="account">Гость</div>
+      <a href="/" class="back" aria-label="Назад в портфолио">← <span>Портфолио</span></a>
+      <div id="account">
+        <span id="playerName">Гость</span>
+        <a id="login" href="/login" hidden>Войти через Яндекс</a>
+        <button id="logout" hidden>Выйти</button>
+      </div>
+      <button id="refreshStats" aria-label="Обновить рекорды" title="Обновить рекорды" disabled>↻</button>
       <button class="sound" aria-label="Звук" aria-pressed="true"><i></i></button>
     </header>
     <div class="menu">
@@ -92,6 +97,7 @@
   <dialog id="leaders">
     <h2>Рейтинг</h2>
     <div id="scores"></div>
+    <button id="refreshRanking">Обновить рекорды</button>
     <button data-close>Закрыть</button>
   </dialog>
   <dialog id="paused">
