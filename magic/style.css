@@ -1,0 +1,270 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  --cyan: #66ffea;
+  --pink: #ff477e;
+  --quiet: #b6bfd9;
+  --edge: #8599c54d;
+  font: 16px system-ui, sans-serif;
+  color: #f3f8ff;
+  background: #050819;
+}
+body, h1, h2, dl, dd, p { margin: 0 }
+[hidden] { display: none !important }
+button, a { color: inherit; font: inherit; cursor: pointer; touch-action: manipulation }
+button {
+  background: #080f24c9;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  min-height: 46px;
+  padding: .65em 1em;
+  font-weight: 650;
+  transition: background .15s, border-color .15s;
+}
+button:hover { border-color: var(--cyan); background: #10233c }
+button:focus-visible, a:focus-visible { outline: 3px solid white; outline-offset: 4px }
+button:disabled { opacity: .6; cursor: wait }
+a { text-decoration: none }
+a:hover, b { color: var(--cyan) }
+.primary {
+  background: var(--cyan);
+  border: 0;
+  color: #031821;
+  font-size: 18px;
+  font-weight: 850;
+  min-height: 54px;
+  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+}
+.primary:hover, .primary:focus-visible { background: white }
+#lobby {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0 7vw;
+  background:
+    linear-gradient(#03071a88, transparent 20%, transparent 70%, #030617e8),
+    url(cover.png) 55% center / cover no-repeat;
+}
+header, #account, #hud, #keyboard, #touch { display: flex; align-items: center }
+header { gap: 24px; min-height: clamp(68px, 11svh, 110px); font-size: 15px }
+.back { display: flex; gap: .55em; align-items: center; font-size: 23px }
+.back span { font-size: 15px; font-weight: 600 }
+#account { margin-left: auto; gap: 12px; color: var(--quiet); overflow-wrap: anywhere }
+#account button { font-size: 13px; padding: 5px 10px; min-height: 34px }
+.sound, #pause {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  min-height: 40px;
+  padding: 0;
+  font-size: 20px;
+}
+.sound i { display: block; position: relative; width: 21px; height: 20px }
+.sound i::before, .sound i::after { content: ''; position: absolute }
+.sound i::before {
+  inset: 1px 9px 1px 0;
+  background: currentColor;
+  clip-path: polygon(0 31%, 36% 31%, 100% 0, 100% 100%, 36% 69%, 0 69%);
+}
+.sound i::after {
+  inset: 2px 1px 2px 5px;
+  border: solid transparent 2px;
+  border-right-color: currentColor;
+  border-radius: 100%;
+}
+.sound[aria-pressed=false] i::after {
+  inset: 9px -2px auto;
+  transform: rotate(-48deg);
+  height: 2px;
+  background: var(--pink);
+  border: none;
+  border-radius: 0;
+}
+.menu { width: min(39vw, 65svh, 630px); margin: 4svh 0; position: relative }
+h1 {
+  display: grid;
+  gap: .062em;
+  transform: skew(-12deg);
+  font-size: min(9vw, 15svh, 145px);
+  margin: 0 0 .45em .2em;
+  filter: drop-shadow(0 5px 0 #294765) drop-shadow(0 8px 18px #011124);
+}
+h1 span { display: flex; gap: .044em; height: .86em }
+h1 i { background: currentColor; width: 1em }
+h1 span:last-child { color: var(--cyan) }
+.v { clip-path: polygon(0 0,32% 0,50% 68%,68% 0,100% 0,69% 100%,31% 100%) }
+.o { clip-path: polygon(0 22%,18% 0,100% 0,100% 78%,82% 100%,0 100%,0 22%,29% 27%,29% 73%,71% 73%,71% 27%,29% 27%) }
+h1 .i { width: .32em }
+.d { clip-path: polygon(0 0,79% 0,100% 23%,100% 77%,79% 100%,0 100%,0 0,30% 26%,30% 74%,69% 74%,69% 26%,30% 26%) }
+.r { clip-path: polygon(0 0,100% 0,100% 53%,82% 65%,100% 100%,65% 100%,49% 68%,31% 68%,31% 100%,0 100%,0 0,31% 24%,31% 44%,69% 44%,69% 24%,31% 24%) }
+.u { clip-path: polygon(0 0,31% 0,31% 74%,69% 74%,69% 0,100% 0,100% 80%,84% 100%,17% 100%,0 80%) }
+.s { clip-path: polygon(16% 0,100% 0,100% 24%,30% 24%,30% 37%,100% 37%,100% 80%,84% 100%,0 100%,0 76%,70% 76%,70% 62%,0 62%,0 20%) }
+.h { clip-path: polygon(0 0,30% 0,30% 36%,70% 36%,70% 0,100% 0,100% 100%,70% 100%,70% 63%,30% 63%,30% 100%,0 100%) }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 380px }
+#start { grid-column: span 2; font-size: 22px; min-height: 62px }
+.play { display: inline-block; border: 8px solid transparent; border-left: 13px solid; margin-right: 5px }
+#notice { position: absolute; margin-top: 10px; font-size: 14px; color: var(--quiet) }
+#records { display: flex; gap: 3vw; margin: 2vh 0 6vh }
+#records div + div { padding-left: 3vw; border-left: 1px solid var(--edge) }
+dt, #hud, small { color: var(--quiet); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase }
+dd { font: bold 26px monospace; margin-top: 6px }
+#best { color: var(--cyan) }
+
+#battle {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  background: #030613;
+}
+#battle { --bars: 112px; --ratio: 1.666667 }
+#battle.portrait { --ratio: .6 }
+#hud, #field, #keyboard { width: min(100vw, (100dvh - var(--bars)) * var(--ratio)) }
+#hud { justify-content: space-between; height: 60px; padding: 0 10px; gap: 10px }
+#hud b { font: 700 20px monospace }
+#lives { color: var(--pink); font-size: 22px; letter-spacing: 3px }
+#pause { margin-left: 0 }
+#hud .sound { margin-left: auto }
+#hud #score { color: white }
+#field { position: relative; aspect-ratio: var(--ratio); box-shadow: 0 0 0 1px var(--edge) }
+canvas { display: block; width: 100%; height: 100%; position: absolute; cursor: crosshair }
+#field div { pointer-events: none }
+#powerups { position: absolute; top: 10px; left: 12px; font: bold 13px monospace }
+#retreat {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  color: #ffe174;
+  background: #070d21e8;
+  font-size: clamp(13px, 1.5vw, 17px);
+  white-space: nowrap;
+}
+#retreat.critical { color: #ff8296 }
+#bearing { font: bold 28px/1 monospace; color: #ffe174 }
+#margin { display: block; color: white; font: 14px monospace; margin-top: 3px }
+#banner {
+  position: absolute;
+  top: 23%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: clamp(22px, 3vw, 40px);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 16px #2ea7ef;
+}
+#dashBar, #boss { position: absolute; background: #283452; height: 5px }
+#dashBar { bottom: 10px; width: 16%; left: 42% }
+#boss { top: 10px; width: 42%; left: 29% }
+#dashBar div, #boss div { background: var(--cyan); height: 100%; box-shadow: 0 0 10px var(--cyan) }
+#boss div { background: var(--pink); box-shadow: 0 0 10px var(--pink) }
+#keyboard { height: 52px; gap: 20px; justify-content: center; font-size: 13px; color: var(--quiet) }
+kbd { border: 1px solid var(--edge); border-radius: 4px; padding: 3px 6px; color: white }
+#touch { display: none }
+dialog {
+  border: 1px solid #405072;
+  border-top: 3px solid var(--cyan);
+  color: white;
+  width: min(92vw, 460px);
+  max-height: 90dvh;
+  background: #0a1024;
+  border-radius: 10px;
+  padding: clamp(20px, 4vw, 34px);
+  text-align: center;
+  box-shadow: 0 12px 80px #000b;
+}
+dialog::backdrop { background: #020514b8; backdrop-filter: blur(5px) }
+dialog > button { display: block; width: 100%; margin-top: 14px }
+dialog p, #scores { margin: 16px 0; color: #cdd7ee; line-height: 1.5 }
+dialog h2 { font-size: 26px; font-style: italic; text-transform: uppercase }
+dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
+#instructions { text-align: left; width: min(94vw, 560px) }
+#legend { display: grid; grid-template-columns: 1fr 1fr; gap: 10px }
+#legend span { font-size: 14px; font-weight: bold }
+#points { display: block; font: bold 42px monospace; color: var(--cyan); margin-top: 16px }
+#save { font-size: 14px }
+#scores div { display: flex; justify-content: space-between; gap: 15px; text-align: left; padding: 9px 0; border-bottom: 1px solid var(--edge); overflow-wrap: anywhere }
+#upgrade { width: min(94vw, 720px) }
+#cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 25px }
+#cards button { display: grid; align-content: start; gap: 10px; padding: 18px 10px }
+#cards b { font-size: 40px }
+#cards span { font-size: 14px; font-weight: 400; color: var(--quiet) }
+
+@media (max-aspect-ratio: 1/1) {
+  #lobby {
+    padding: 0 6vw;
+    background:
+      linear-gradient(#020718a1, transparent 22%, transparent 35%, #040718 64%),
+      url(cover.png) right top / auto 65svh no-repeat;
+  }
+  .menu { width: min(80vw, 380px); margin: max(25svh, 160px) auto 4svh }
+  h1 { font-size: min(18vw, 10svh); justify-content: center; margin-left: 0 }
+  #records { justify-content: space-between; gap: 0; margin-bottom: 4svh }
+  dt { font-size: clamp(9px, 2.4vw, 12px); letter-spacing: 0 }
+  dd { font-size: 20px }
+  header { gap: 12px }
+  .back span, #account { font-size: 13px }
+  .actions button { padding: .5em }
+}
+@media (max-width: 680px) {
+  #cards { grid-template-columns: 1fr }
+  #cards button { grid-template-columns: 50px 1fr; align-items: center; gap: 4px; padding: 12px }
+  #cards b { grid-row: span 2 }
+  #legend { grid-template-columns: 1fr }
+  #hud, #powerups { font-size: 10px; letter-spacing: 0 }
+  #hud { gap: 6px; padding: 0 5px }
+  #hud b, #lives { font-size: 15px }
+  #hud button { width: 34px; min-height: 32px }
+  #keyboard { display: none }
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  #battle { --bars: 172px }
+  #keyboard { display: none }
+  #touch { display: flex; height: 124px; width: min(96vw, 490px); justify-content: space-around }
+  .stick {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    background: #0d2038ad;
+    border: 1px solid #6be4ed80;
+    border-radius: 50%;
+  }
+  .stick i { border-radius: 50%; width: 44px; height: 44px; background: #60e7e5a6; box-shadow: 0 0 12px #61e7ed55 }
+  #aim { border-color: #ff5985af }
+  #aim i { background: #ff5985bf; box-shadow: 0 0 12px #ff598555 }
+  #touch button { touch-action: none }
+  #hud { height: 48px }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  #lobby { padding: 0 5vw }
+  .menu { width: 36vw; margin: 1vh 0 3vh }
+  h1 { font-size: min(8vw, 13svh) }
+  header { min-height: 48px }
+  #records { margin: 2vh 0 }
+  #start { min-height: 44px; font-size: 18px }
+  .actions button { font-size: 13px; min-height: 38px; padding: 4px }
+  dt { font-size: 9px }
+  dd { font-size: 17px }
+  #keyboard { display: none }
+  #battle { --bars: 44px }
+  #hud { height: 44px }
+  #touch { position: absolute; bottom: 8px; width: 96%; height: 90px; justify-content: space-between; pointer-events: none }
+  #touch > * { pointer-events: auto }
+  #dash { position: absolute; right: 0; bottom: 104px; font-size: 13px; min-height: 38px }
+  .stick { width: 84px; height: 84px }
+}

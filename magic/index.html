@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050818">
+  <title>Void Rush · Денис Потапов</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.mjs"></script>
+</head>
+<body>
+  <main id="lobby">
+    <header>
+      <a href="/" class="back">← <span>Портфолио</span></a>
+      <div id="account">Гость</div>
+      <button class="sound" aria-label="Звук" aria-pressed="true"><i></i></button>
+    </header>
+    <div class="menu">
+      <h1 aria-label="Void Rush">
+        <span aria-hidden="true"><i class="v"></i><i class="o"></i><i class="i"></i><i class="d"></i></span>
+        <span aria-hidden="true"><i class="r"></i><i class="u"></i><i class="s"></i><i class="h"></i></span>
+      </h1>
+      <div class="actions">
+        <button class="primary" id="start" disabled><span class="play"></span>Играть</button>
+        <button id="ranking">Рейтинг</button>
+        <button id="help">Как играть</button>
+      </div>
+      <p id="notice" role="status"></p>
+    </div>
+    <dl id="records">
+      <div><dt>Рекорд</dt><dd id="best">0</dd></div>
+      <div><dt>Лучшая волна</dt><dd id="wave">0</dd></div>
+      <div><dt>Уничтожено</dt><dd id="kills">0</dd></div>
+      <div><dt>Партий</dt><dd id="games">0</dd></div>
+    </dl>
+  </main>
+
+  <section id="battle" hidden aria-label="Арена">
+    <div id="hud">
+      <div id="lives"></div>
+      <div>Волна <b id="level"></b></div>
+      <div>Очки <b id="score"></b></div>
+      <button class="sound" aria-label="Звук" aria-pressed="true"><i></i></button>
+      <button id="pause" aria-label="Пауза">Ⅱ</button>
+    </div>
+    <div id="field">
+      <canvas id="screen" aria-label="Игровое поле"></canvas>
+      <div id="boss" hidden><div></div></div>
+      <div id="powerups"></div>
+      <div id="retreat" hidden>
+        <span id="bearing" aria-hidden="true">➜</span>
+        <div>
+          <strong role="alert">Вернись к противникам!</strong>
+          <span id="margin"></span>
+        </div>
+      </div>
+      <div id="banner"></div>
+      <div id="dashBar"><div></div></div>
+    </div>
+    <div id="keyboard">
+      <span><kbd>W</kbd> Газ</span>
+      <span><kbd>S</kbd> Тормоз</span>
+      <span><kbd>A D</kbd> Поворот</span>
+      <span><kbd>ЛКМ</kbd> Огонь</span>
+      <span><kbd>Пробел</kbd> Рывок</span>
+      <span><kbd>Esc</kbd> Пауза</span>
+    </div>
+    <div id="touch">
+      <div class="stick" id="steer" aria-label="Газ, тормоз и поворот"><i></i></div>
+      <button id="dash">Рывок</button>
+      <div class="stick" id="aim" aria-label="Прицел и стрельба"><i></i></div>
+    </div>
+  </section>
+
+  <dialog id="instructions">
+    <h2>Как играть</h2>
+    <p>Уничтожай корабли и уклоняйся от красных снарядов. У тебя три жизни. Каждую пятую волну прилетает босс.</p>
+    <p><b>W</b> — разгон, <b>S</b> — торможение. <b>A и D</b> поворачивают корпус. После отпускания газа корабль летит по инерции. Можно использовать стрелки.</p>
+    <p>Пушка поворачивается за курсором. Удерживай <b>ЛКМ</b> для огня. <b>Пробел</b> — рывок по направлению носа корабля с короткой неуязвимостью. <b>Esc</b> — пауза.</p>
+    <p>Карта бесконечная. Стрелки у краёв экрана показывают врагов. Если до ближайшего больше 800 м, поверни к жёлтой стрелке. Увеличишь отрыв ещё на 600 м — партия закончится.</p>
+    <p>На телефоне отклоняй левый стик вверх для разгона, вниз для торможения и в стороны для поворота. Правый стик задаёт направление огня. Бирюзовая полоска внизу экрана показывает заряд рывка.</p>
+    <p>Подбирай бонусы и выбирай одно из трёх улучшений между волнами. Улучшения действуют до конца партии.</p>
+    <div id="legend"></div>
+    <button class="primary" data-close>Понятно</button>
+  </dialog>
+  <dialog id="leaders">
+    <h2>Рейтинг</h2>
+    <div id="scores"></div>
+    <button data-close>Закрыть</button>
+  </dialog>
+  <dialog id="paused">
+    <h2>Пауза</h2>
+    <button class="primary" id="resume">Продолжить</button>
+    <button id="exit">Прервать и выйти</button>
+    <small>Прерванная партия не учитывается в рейтинге.</small>
+  </dialog>
+  <dialog id="upgrade">
+    <small id="cleared"></small>
+    <h2>Выбери улучшение</h2>
+    <div id="cards"></div>
+  </dialog>
+  <dialog id="result">
+    <h2 id="outcome">Корабль потерян</h2>
+    <strong id="points"></strong>
+    <p id="summary"></p>
+    <p id="save" role="status"></p>
+    <button class="primary" id="again">Ещё раз</button>
+    <button id="menu">В меню</button>
+  </dialog>
+</body>
+</html>
