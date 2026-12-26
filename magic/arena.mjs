@@ -7,6 +7,14 @@ export const THRUST = 4
 export const BRAKE = 8
 export const FIRE = 16
 export const DASH = 32
+// Keep the low 16 bits compatible with keyboard and mouse replays.
+// The upper bits store a 10-bit stick angle and 4-bit thrust level.
+export function stickInput(angle, strength) {
+  const heading = Math.round(angle / TURN * 1024) & 1023
+  const level = Math.round(strength * 15)
+  return level ? (heading << 16) | (level << 26) : 0
+}
+
 const TURN_RATE = TURN / 90
 export const WARNING_DISTANCE = 800
 export const RETREAT_MARGIN = 600
@@ -183,8 +191,13 @@ function fire(state) {
 
 function fly(state, input) {
   const player = state.player
-  const steering = (input & RIGHT ? 1 : 0) - (input & LEFT ? 1 : 0)
-  player.heading = (player.heading + steering * TURN_RATE) % TURN
+  const throttle = (input >>> 26) / 15
+  if (throttle) {
+    player.heading = ((input >>> 16) & 1023) * TURN / 1024
+  } else {
+    const steering = (input & RIGHT ? 1 : 0) - (input & LEFT ? 1 : 0)
+    player.heading = (player.heading + steering * TURN_RATE) % TURN
+  }
 
   if (input & DASH && !player.dashCooldown) {
     player.dashTime = 10
@@ -197,11 +210,11 @@ function fly(state, input) {
 
   player.braking = !player.dashTime && Boolean(input & BRAKE)
   player.brakeTicks = player.braking ? player.brakeTicks + 1 : 0
-  player.thrusting = !player.braking && Boolean(input & THRUST)
+  player.thrusting = !player.braking && Boolean(throttle || (input & THRUST))
   if (!player.dashTime && (player.thrusting || player.braking)) {
     // Rotation changes the direction of thrust, never the existing momentum.
     if (player.thrusting) {
-      const acceleration = player.speed / 20
+      const acceleration = player.speed / 20 * (throttle || 1)
       player.vx += acceleration * Math.cos(player.heading)
       player.vy += acceleration * Math.sin(player.heading)
     }
@@ -209,7 +222,7 @@ function fly(state, input) {
     // Ease into braking over eight ticks, then soften the final approach to rest.
     const pressure = Math.min(1, player.brakeTicks / 8)
     const target = speed - pressure * Math.sqrt(speed * player.speed) / 22
-    const factor = target < .025 ? 0 : Math.min(player.speed, target) / speed
+    const factor = speed === 0 || (player.braking && target < .025) ? 0 : Math.min(player.speed, target) / speed
     player.vx *= factor
     player.vy *= factor
   }
@@ -223,7 +236,7 @@ function fly(state, input) {
 
 function control(state, input) {
   const player = state.player
-  player.turret = (input >>> 6) * TURN / 1024
+  player.turret = ((input >>> 6) & 1023) * TURN / 1024
   player.beams = []
   for (const key of Object.keys(player.effects)) {
     if (--player.effects[key] <= 0) delete player.effects[key]
@@ -366,7 +379,7 @@ function checkRetreat(state) {
   }
 }
 
-// In combat the low six bits are movement/fire/dash and the rest encode aim.
+// In combat bits 0–5 are buttons, 6–15 aim the turret, 16–29 control thrust.
 // Between waves the only valid action is a single choice (1..3).
 export function step(state, input) {
   state.events.length = 0

@@ -156,7 +156,10 @@ def finish():
     for pair in inputs:
         if (not isinstance(pair, list) or len(pair) != 2 or
                 any(type(x) is not int for x in pair) or
-                not 0 <= pair[0] <= 65535 or pair[1] < 1):
+                not 0 <= pair[0] < (1 << 30) or pair[1] < 1):
+            abort(400)
+        # A stick direction requires a nonzero thrust level.
+        if (1 << 16) <= pair[0] < (1 << 26):
             abort(400)
         total += pair[1]
     if total > 2_000_000:

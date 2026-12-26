@@ -1,4 +1,4 @@
-import { BRAKE, DASH, FIRE, LEFT, RIGHT, THRUST, TURN } from './arena.mjs'
+import { BRAKE, DASH, FIRE, LEFT, RIGHT, THRUST, TURN, stickInput } from './arena.mjs'
 
 const screen = document.getElementById('screen')
 const directions = {
@@ -48,9 +48,10 @@ function stick(id, change) {
     const dx = event.clientX - rect.left - rect.width / 2
     const dy = event.clientY - rect.top - rect.height / 2
     const distance = Math.hypot(dx, dy)
-    const scale = Math.min(1, rect.width * .32 / Math.max(distance, 1))
+    const radius = rect.width * .32
+    const scale = Math.min(1, radius / Math.max(distance, 1))
     knob.style.transform = 'translate(' + dx * scale + 'px,' + dy * scale + 'px)'
-    change(distance < 6 ? null : Math.atan2(dy, dx))
+    change(distance < 6 ? null : Math.atan2(dy, dx), Math.min(1, distance / radius))
   }
   function reset() {
     active = null
@@ -68,13 +69,8 @@ function stick(id, change) {
   base.onlostpointercapture = reset
 }
 
-stick('steer', angle => {
-  stickDirection = 0
-  if (angle === null) return
-  const dx = Math.round(Math.cos(angle))
-  const dy = Math.round(Math.sin(angle))
-  if (dx) stickDirection |= dx < 0 ? LEFT : RIGHT
-  if (dy) stickDirection |= dy < 0 ? THRUST : BRAKE
+stick('steer', (angle, strength) => {
+  stickDirection = angle === null ? 0 : stickInput(angle, strength)
 })
 stick('aim', angle => { stickAngle = angle })
 
