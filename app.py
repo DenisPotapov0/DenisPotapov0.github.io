@@ -104,7 +104,10 @@ def me():
     data = {"login": bool(CLIENT and SECRET and CALLBACK),
             "csrf": session.setdefault("csrf", secrets.token_urlsafe())}
     if "uid" in session:
-        with closing(database()) as db:
+        with closing(database()) as db, db:
+            # A signed session can outlive the SQLite file on a temporary disk.
+            db.execute("INSERT OR IGNORE INTO players(id,name) VALUES (?,?)",
+                       (session["uid"], session["name"]))
             data.update(user=session["name"], stats=stats(db))
     return data
 
@@ -126,8 +129,9 @@ def logout():
 @app.get("/api/ranking")
 def ranking():
     with closing(database()) as db:
-        return [dict(row) for row in db.execute(
-            "SELECT name,best,wave FROM players WHERE games>0 ORDER BY best DESC,wave DESC LIMIT 20")]
+        rows = [dict(row) for row in db.execute(
+            "SELECT name,best,wave FROM players WHERE games>0 ORDER BY best DESC,wave DESC,id LIMIT 20")]
+    return rows, {"Access-Control-Allow-Origin": "https://denispotapov0.github.io"}
 
 
 @app.post("/api/start")

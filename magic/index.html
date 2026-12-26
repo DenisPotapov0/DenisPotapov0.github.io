@@ -14,7 +14,7 @@
       <a href="/" class="back" aria-label="Назад в портфолио">← <span>Портфолио</span></a>
       <div id="account">
         <span id="playerName">Гость</span>
-        <a id="login" href="/login" hidden>Войти через Яндекс</a>
+        <a id="login" href="https://potapov-site.onrender.com/login">Войти через Яндекс</a>
         <button id="logout" hidden>Выйти</button>
       </div>
       <button id="refreshStats" aria-label="Обновить рекорды" title="Обновить рекорды" disabled>↻</button>
@@ -32,12 +32,18 @@
       </div>
       <p id="notice" role="status"></p>
     </div>
-    <dl id="records">
-      <div><dt>Рекорд</dt><dd id="best">0</dd></div>
-      <div><dt>Лучшая волна</dt><dd id="wave">0</dd></div>
-      <div><dt>Уничтожено</dt><dd id="kills">0</dd></div>
-      <div><dt>Партий</dt><dd id="games">0</dd></div>
-    </dl>
+    <div class="standings">
+      <dl id="records">
+        <div><dt>Рекорд</dt><dd id="best">0</dd></div>
+        <div><dt>Лучшая волна</dt><dd id="wave">0</dd></div>
+        <div><dt>Уничтожено</dt><dd id="kills">0</dd></div>
+        <div><dt>Партий</dt><dd id="games">0</dd></div>
+      </dl>
+      <section class="podium" aria-labelledby="topTitle">
+        <h2 id="topTitle">Топ-3 игроков</h2>
+        <div id="topPlayers" aria-live="polite">Загрузка…</div>
+      </section>
+    </div>
   </main>
 
   <section id="battle" hidden aria-label="Арена">

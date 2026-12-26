@@ -117,8 +117,24 @@ h1 .i { width: .32em }
 #start { grid-column: span 2; font-size: 22px; min-height: 62px }
 .play { display: inline-block; border: 8px solid transparent; border-left: 13px solid; margin-right: 5px }
 #notice { position: absolute; margin-top: 10px; font-size: 14px; color: var(--quiet) }
-#records { display: flex; gap: 3vw; margin: 2vh 0 6vh }
-#records div + div { padding-left: 3vw; border-left: 1px solid var(--edge) }
+.standings { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px; margin: 2vh 0 5vh }
+#records { display: flex; gap: 2vw }
+#records div + div { padding-left: 2vw; border-left: 1px solid var(--edge) }
+.podium {
+  width: min(31vw, 350px);
+  padding: 14px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #070d21ed;
+}
+.podium h2 { margin-bottom: 8px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; font-style: italic }
+#topPlayers { color: var(--quiet); font-size: 14px }
+#topPlayers div { display: flex; align-items: center; gap: 10px; padding: 4px 0 }
+#topPlayers em { font: bold 16px monospace; color: #ffb48c }
+#topPlayers div:first-child em { color: #ffe174 }
+#topPlayers div:nth-child(2) em { color: #c9daef }
+#topPlayers span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: white }
+#topPlayers b { margin-left: auto; font: bold 15px monospace; white-space: nowrap }
 dt, #hud, small { color: var(--quiet); font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase }
 dd { font: bold 26px monospace; margin-top: 6px }
 #best { color: var(--cyan) }
@@ -217,16 +233,18 @@ dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
 #cards b { font-size: 40px }
 #cards span { font-size: 14px; font-weight: 400; color: var(--quiet) }
 
-@media (max-aspect-ratio: 1/1) {
+@media (max-aspect-ratio: 1/1), (max-width: 760px) and (min-height: 561px) {
   #lobby {
     padding: 0 6vw;
     background:
       linear-gradient(#020718a1, transparent 22%, transparent 35%, #040718 64%),
       url(cover.png) right top / auto 65svh no-repeat;
   }
-  .menu { width: min(80vw, 380px); margin: max(25svh, 160px) auto 4svh }
+  .menu { width: min(80vw, 380px); margin: max(18svh, 95px) auto 5svh }
   h1 { font-size: min(18vw, 10svh); justify-content: center; margin-left: 0 }
-  #records { justify-content: space-between; gap: 0; margin-bottom: 4svh }
+  .standings { flex-direction: column; align-items: center; margin-bottom: 3svh }
+  .podium { width: min(100%, 380px) }
+  #records { width: 100%; justify-content: space-between; gap: 0 }
   dt { font-size: clamp(9px, 2.4vw, 12px); letter-spacing: 0 }
   dd { font-size: 20px }
   header { gap: 12px }
@@ -237,6 +255,7 @@ dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
   header, #account { gap: 8px }
   .back span { display: none }
   header .sound, #refreshStats { flex: 0 0 36px }
+  #playerName { min-width: 3em }
   #login { padding: 5px 7px; font-size: 12px }
   #cards { grid-template-columns: 1fr }
   #cards button { grid-template-columns: 50px 1fr; align-items: center; gap: 4px; padding: 12px }
@@ -247,6 +266,13 @@ dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
   #hud b, #lives { font-size: 15px }
   #hud button { width: 34px; min-height: 32px }
   #keyboard { display: none }
+}
+@media (max-height: 740px) and (orientation: portrait) {
+  .menu { margin-top: 9svh }
+  .standings { gap: 14px }
+  .podium { padding: 9px 14px }
+  #topPlayers div { padding: 2px 0 }
+  #start { min-height: 52px }
 }
 @media (pointer: coarse), (any-pointer: coarse) {
   #battle { --bars: 172px }
@@ -272,7 +298,10 @@ dialog small { display: block; margin: 14px 0; letter-spacing: .04em }
   .menu { width: 36vw; margin: 1vh 0 3vh }
   h1 { font-size: min(8vw, 13svh) }
   header { min-height: 48px }
-  #records { margin: 2vh 0 }
+  .standings { margin: 2vh 0 }
+  .podium { width: 36vw; padding: 7px 10px }
+  .podium h2 { font-size: 12px; margin-bottom: 3px }
+  #topPlayers div { padding: 1px 0 }
   #start { min-height: 44px; font-size: 18px }
   .actions button { font-size: 13px; min-height: 38px; padding: 4px }
   dt { font-size: 9px }

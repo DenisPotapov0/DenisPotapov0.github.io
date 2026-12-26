@@ -4,6 +4,8 @@ import { keyboard, readControls, resetControls } from './controls.mjs'
 import { effects, unlock } from './audio.mjs'
 
 const byId = id => document.getElementById(id)
+const hostedLogin = byId('login').href
+const onPages = location.hostname === 'denispotapov0.github.io'
 const storageKey = 'voidRush.stats'
 const fields = ['best', 'kills', 'games', 'wave']
 let stats = { best: 0, kills: 0, games: 0, wave: 0 }
@@ -20,13 +22,17 @@ function renderStats() {
 }
 
 async function api(path, body) {
-  const options = { cache: 'no-store', signal: AbortSignal.timeout(path === 'finish' ? 14000 : 5000) }
+  const options = { cache: 'no-store' }
+  if (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+    options.signal = AbortSignal.timeout(path === 'finish' ? 14000 : 5000)
+  }
   if (body) {
     options.method = 'POST'
     options.headers = { 'Content-Type': 'application/json', 'X-CSRF': profile.csrf }
     options.body = JSON.stringify(body)
   }
-  const response = await fetch('/api/' + path, options)
+  const origin = onPages && path === 'ranking' ? new URL(hostedLogin).origin : ''
+  const response = await fetch(origin + '/api/' + path, options)
   if (!response.ok) throw new Error('HTTP ' + response.status)
   return response.json()
 }
@@ -49,7 +55,7 @@ async function refreshStats(initial = false) {
   const notice = byId('notice')
   notice.textContent = initial ? '' : 'Обновляем рекорды…'
   try {
-    profile = await api('me')
+    if (!onPages) profile = await api('me')
     notice.textContent = initial ? '' : 'Рекорды обновлены'
   } catch {
     // A static deployment has only guest scores. Keep an existing session on network errors.
@@ -57,13 +63,14 @@ async function refreshStats(initial = false) {
   }
   stats = profile?.user ? profile.stats : guestStats()
   renderStats()
-  const canLogin = Boolean(profile?.login && !profile.user)
   byId('playerName').textContent = profile?.user || 'Гость'
-  byId('login').hidden = !canLogin
+  byId('login').hidden = Boolean(profile?.user)
+  byId('login').href = profile?.login ? '/login' : hostedLogin
   byId('logout').hidden = !profile?.user
-  if (initial && canLogin) byId('signIn').showModal()
+  if (initial && profile?.login && !profile.user) byId('signIn').showModal()
   byId('start').disabled = false
   byId('ranking').disabled = false
+  await loadRanking()
   byId('refreshStats').disabled = false
 }
 
@@ -91,6 +98,7 @@ function showMenu() {
   byId('lobby').hidden = false
   byId('start').disabled = false
   byId('start').focus({ preventScroll: true })
+  loadRanking()
 }
 
 async function launch() {
@@ -261,18 +269,32 @@ function frame(now) {
   requestAnimationFrame(frame)
 }
 
-async function ranking() {
+function renderTop(rows) {
+  const top = byId('topPlayers')
+  top.textContent = rows.length ? '' : 'Заверши партию после входа, чтобы попасть в топ.'
+  rows.slice(0, 3).forEach((row, index) => {
+    const entry = document.createElement('div')
+    const place = document.createElement('em')
+    place.textContent = index + 1
+    const name = document.createElement('span')
+    name.textContent = row.name
+    const score = document.createElement('b')
+    score.textContent = row.best.toLocaleString('ru')
+    entry.append(place, name, score)
+    top.append(entry)
+  })
+}
+
+let rankingRequest = 0
+async function loadRanking() {
+  const request = ++rankingRequest
   const scores = byId('scores')
-  if (!byId('leaders').open) byId('leaders').showModal()
-  byId('refreshRanking').hidden = !profile
-  if (!profile) {
-    scores.textContent = 'Общий рейтинг доступен на сервере игры. Твой рекорд на устройстве — ' + stats.best
-    return
-  }
   byId('refreshRanking').disabled = true
   scores.textContent = 'Загрузка…'
   try {
     const rows = await api('ranking')
+    if (request !== rankingRequest) return
+    renderTop(rows)
     scores.textContent = rows.length ? '' : 'Пока нет завершённых партий.'
     rows.forEach((row, i) => {
       const entry = document.createElement('div')
@@ -281,16 +303,18 @@ async function ranking() {
       entry.append((i + 1) + '. ' + row.name, score)
       scores.append(entry)
     })
-    if (profile.login && !profile.user) {
+    if (!profile?.user) {
       const login = document.createElement('a')
-      login.href = '/login'
+      login.href = byId('login').href
       login.textContent = 'Войти через Яндекс для участия'
       scores.append(login)
     }
   } catch {
+    if (request !== rankingRequest) return
+    byId('topPlayers').textContent = 'Рейтинг временно недоступен.'
     scores.textContent = 'Рейтинг временно недоступен.'
   } finally {
-    byId('refreshRanking').disabled = false
+    if (request === rankingRequest) byId('refreshRanking').disabled = false
   }
 }
 
@@ -305,7 +329,11 @@ for (const button of document.querySelectorAll('[data-close]')) {
 }
 byId('help').onclick = () => byId('instructions').showModal()
 byId('refreshStats').onclick = () => refreshStats()
-byId('ranking').onclick = byId('refreshRanking').onclick = ranking
+byId('ranking').onclick = () => {
+  byId('leaders').showModal()
+  loadRanking()
+}
+byId('refreshRanking').onclick = loadRanking
 byId('start').onclick = byId('again').onclick = launch
 byId('pause').onclick = pause
 byId('resume').onclick = resume
