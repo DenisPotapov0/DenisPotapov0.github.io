@@ -188,6 +188,7 @@ dialog {
   box-shadow: 0 12px 80px #000b;
 }
 dialog::backdrop { background: #020514b8; backdrop-filter: blur(5px) }
+#signIn a { display: grid; place-items: center; padding: 10px }
 dialog > button { display: block; width: 100%; margin-top: 14px }
 dialog p, #scores { margin: 16px 0; color: #cdd7ee; line-height: 1.5 }
 dialog h2 { font-size: 26px; font-style: italic; text-transform: uppercase }

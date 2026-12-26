@@ -61,6 +61,7 @@ async function initialize() {
       login.href = '/login'
       login.textContent = 'Войти через Яндекс'
       account.replaceChildren(login)
+      byId('signIn').showModal()
     }
   } catch {
     // GitHub Pages serves the same files without the Flask API.
